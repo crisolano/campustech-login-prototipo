@@ -58,4 +58,4 @@ form.addEventListener('submit', async (event) => {
   }
 });
 
-startAgenda(document.getElementById('agenda'), document.getElementById('agenda-week'));
+startAgenda(document.getElementById('agenda'));

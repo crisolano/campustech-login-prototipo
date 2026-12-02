@@ -20,11 +20,6 @@
 
 /* Cabecera: marca y semana real */
 .login-head { padding: .875rem 1rem; }
-.login-head-row { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
-.login-week {
-  font: 500 .75rem/1.4 var(--mono); letter-spacing: .04em; text-transform: uppercase;
-  color: var(--soft); white-space: nowrap;
-}
 .login-lead { display: none; }
 
 /* Zona de acceso */
@@ -52,7 +47,7 @@
 .login-form input {
   display: block; width: 100%; min-height: 3rem; padding: .625rem .875rem;
   font: inherit; font-size: 1rem; color: var(--ink);
-  background: transparent;
+  background: var(--white);
   border: 1px solid var(--muted); border-radius: var(--radius); /* 5.5:1 sobre papel */
   transition: border-color 150ms var(--ease-out), background-color 150ms var(--ease-out);
 }

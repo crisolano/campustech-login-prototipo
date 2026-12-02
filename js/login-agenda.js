@@ -46,10 +46,9 @@ function el(tag, className, text) {
   return node;
 }
 
-export function startAgenda(root, weekLabel) {
+export function startAgenda(root) {
   const weekdayFmt = new Intl.DateTimeFormat('es', { weekday: 'short' });
   const dayFmt = new Intl.DateTimeFormat('es', { day: 'numeric' });
-  const rangeFmt = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'short' });
   const timeFmt = new Intl.DateTimeFormat('es', { hour: '2-digit', minute: '2-digit', hour12: false });
   const span = END - START;
   let days = [];
@@ -71,7 +70,6 @@ export function startAgenda(root, weekLabel) {
     const now = new Date();
     const state = weekState(now);
     monday = +state.days[0];
-    weekLabel.textContent = rangeFmt.formatRange(state.days[0], state.days[4]);
 
     const grid = el('div', 'agenda-grid');
     for (let i = 0; i <= span; i++) {
