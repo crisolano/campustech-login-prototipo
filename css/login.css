@@ -1,0 +1,236 @@
+/* Login — dos zonas: la semana sobre tinta, el acceso sobre papel.
+   Móvil primero: cabecera, formulario y la semana tumbada (un día por fila).
+   Desde 900 px: la semana pasa a columnas y el formulario ocupa la zona derecha. */
+
+.login-page, .login-form {
+  --sans: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --dim: #8a929c; /* detalle terciario sobre tinta, 5.8:1 */
+  font-family: var(--sans);
+}
+
+.login-page { background: var(--ink); color: var(--paper); }
+
+.login {
+  display: flex; flex-direction: column;
+  min-height: 100vh; min-height: 100svh;
+  transition: opacity 240ms var(--ease-in);
+}
+.is-leaving .login { opacity: 0; }
+
+/* Cabecera: marca y semana real */
+.login-head { padding: .875rem 1rem; }
+.login-head-row { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.login-week {
+  font: 500 .75rem/1.4 var(--mono); letter-spacing: .04em; text-transform: uppercase;
+  color: var(--soft); white-space: nowrap;
+}
+.login-lead { display: none; }
+
+/* Zona de acceso */
+.login-access { display: grid; place-items: center; padding: 2rem 1rem 2.25rem; background: var(--paper); }
+
+.login-form { width: min(100%, 22.5rem); color: var(--ink); }
+.login-form :focus-visible { outline-color: var(--ink); }
+
+.login-eyebrow {
+  font: 500 .75rem/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase;
+  color: var(--muted);
+}
+.login-title {
+  margin: .5rem 0 0;
+  font-size: 2rem; font-weight: 650; line-height: 1.05; letter-spacing: -.03em;
+}
+
+/* Siempre en el árbol (role="alert"); vacío no ocupa espacio. */
+.login-error { color: var(--danger); font-size: .9375rem; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+.login-error:not(:empty) { margin-top: 1.25rem; padding: .125rem 0 .125rem .75rem; border-left: 2px solid var(--danger); }
+
+.login-form .field { margin-top: 1.25rem; }
+.login-form .login-title + .login-error:empty + .field { margin-top: 1.75rem; }
+.login-form .field label { font-size: .8125rem; font-weight: 600; letter-spacing: .01em; margin-bottom: .375rem; }
+.login-form input {
+  display: block; width: 100%; min-height: 3rem; padding: .625rem .875rem;
+  font: inherit; font-size: 1rem; color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--muted); border-radius: var(--radius); /* 5.5:1 sobre papel */
+  transition: border-color 150ms var(--ease-out), background-color 150ms var(--ease-out);
+}
+.login-form input:hover { border-color: var(--ink); }
+/* Foco: el borde pasa de 1 a 2 px en tinta y el campo se aclara. .is-focus lo fija en el prototipo. */
+.login-form input:focus-visible,
+.login-form input.is-focus {
+  background: var(--white); border-color: var(--ink);
+  outline: 2px solid var(--ink); outline-offset: -1px;
+}
+.login-form[data-state="error"] input { border-color: var(--danger); box-shadow: inset 0 0 0 1px var(--danger); }
+.login-form[data-state="error"] input:focus-visible { box-shadow: none; }
+
+.login-submit {
+  position: relative; overflow: hidden;
+  width: 100%; min-height: 3.25rem; margin-top: 1.75rem; padding: 0 1.125rem;
+  justify-content: space-between; font-size: 1rem;
+}
+.login-submit-arrow { transition: transform 150ms var(--ease-out), opacity 150ms var(--ease-out); }
+.login-submit:hover:not(:disabled) .login-submit-arrow { transform: translateX(3px); }
+
+/* Procesando: el botón sigue legible y un filete lima recorre su base. Es lo único que se repite. */
+.login-form[data-state="loading"] .login-submit:disabled { opacity: 1; cursor: progress; }
+.login-form[data-state="loading"] .login-submit-arrow { opacity: 0; }
+.login-form[data-state="loading"] .login-submit::after {
+  content: ""; position: absolute; left: 0; bottom: 0; width: 40%; height: 2px;
+  background: var(--lime);
+  animation: login-progress 1100ms linear infinite;
+}
+@keyframes login-progress {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(250%); }
+}
+
+.login-note {
+  margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--line);
+  font-size: .875rem; color: var(--muted);
+}
+
+/* ---------- Agenda ---------- */
+/* overflow: clip — la capa de "ahora" se desplaza con transform y no debe generar scroll. */
+.agenda { --gutter: 3.75rem; padding: 1.25rem 1rem 1.5rem; overflow: clip; }
+.agenda-body { position: relative; }
+
+.agenda-days { position: relative; z-index: 1; display: grid; }
+.agenda-day { display: flex; height: 1.875rem; border-top: 1px solid var(--ink-line); }
+.agenda-day:last-child { border-bottom: 1px solid var(--ink-line); }
+
+.agenda-date {
+  position: relative; flex: none; width: var(--gutter);
+  display: flex; align-items: center; gap: .4em; padding-left: .5rem;
+  font: 500 .6875rem/1 var(--mono); letter-spacing: .04em; text-transform: uppercase;
+  color: var(--soft);
+}
+/* Hoy: filete lima junto a la fecha. */
+.agenda-day.is-today .agenda-date { color: var(--lime); }
+.agenda-day.is-today .agenda-date::before {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px;
+  background: var(--lime);
+  animation: agenda-light 400ms var(--ease-out) 450ms backwards;
+}
+@keyframes agenda-light { from { opacity: 0; } }
+
+.agenda-track { position: relative; flex: 1; min-width: 0; }
+
+.agenda-block {
+  position: absolute; top: 3px; bottom: 3px;
+  left: calc(var(--s) * 100% + 1px); width: calc(var(--h) * 100% - 2px);
+  padding: 0 .3125rem; overflow: hidden;
+  font-size: .625rem; font-weight: 600; line-height: 1.3125rem; white-space: nowrap; text-overflow: ellipsis;
+  color: var(--paper); background: var(--ink-2);
+  border: 1px solid var(--ink-line); border-radius: 3px;
+}
+.agenda-block--mentoring { background: transparent; border-color: var(--muted); }
+.is-today .agenda-block { color: var(--ink); background: var(--lime); border-color: var(--lime); }
+.is-today .agenda-block--mentoring { background: transparent; }
+
+/* Retícula de horas y línea de "ahora": ocupan solo la franja horaria (sin la columna de fechas). */
+.agenda-grid { position: absolute; top: 0; bottom: 0; left: var(--gutter); right: 0; pointer-events: none; }
+.agenda-rule { position: absolute; top: 0; bottom: 0; left: calc(var(--p) * 100%); border-left: 1px solid var(--ink-line); }
+.agenda-rule span { display: none; }
+
+.agenda-now { position: absolute; inset: 0; z-index: 2; transform: translateX(calc(var(--now, 0) * 100%)); }
+.agenda-now[hidden] { display: none; }
+/* Solo durante el barrido de entrada; después la línea avanza un paso por minuto, sin transición. */
+.agenda-now.is-sweeping { transition: transform 1200ms var(--ease-out) 300ms; }
+.agenda-now i { position: absolute; background: var(--lime); }
+.agenda-now-line { top: 0; bottom: 0; left: 0; width: 1px; opacity: .5; }
+.agenda-now-today { left: -1px; width: 3px; top: calc(var(--today, 0) * 20%); height: 20%; }
+.agenda-now-time { display: none; }
+
+.agenda-legend {
+  display: flex; flex-wrap: wrap; gap: .375rem 1rem; margin-top: .875rem;
+  font: 500 .6875rem/1.4 var(--mono); letter-spacing: .04em; text-transform: uppercase;
+  color: var(--soft);
+}
+.agenda-key { display: inline-flex; align-items: center; gap: .4rem; }
+.agenda-key::before {
+  content: ""; width: .5rem; height: .5rem; border-radius: 2px;
+  background: var(--ink-2); border: 1px solid var(--soft);
+}
+.agenda-key--mentoring::before { background: transparent; border-color: var(--muted); }
+.agenda-key--now::before { width: .875rem; height: 1px; border: 0; border-radius: 0; background: var(--lime); }
+.agenda-sample { margin-left: auto; color: var(--dim); }
+
+/* Columna única ancha (tablet): la semana no se estira más que el formulario necesita. */
+@media (min-width: 40rem) {
+  .login-head { padding: 1.25rem 2rem; }
+  .login-access { padding: 3rem 2rem; }
+  .agenda { width: min(100%, 44rem); margin: 0 auto; padding: 1.75rem 2rem 2rem; }
+}
+
+/* ---------- Escritorio: dos zonas ---------- */
+@media (min-width: 56.25rem) {
+  .login {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(24rem, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .login-head { grid-column: 1; grid-row: 1; padding: 2.5rem 3rem 0; }
+  .login-lead {
+    display: block; max-width: 17ch; margin-top: 2.5rem;
+    font-size: clamp(1.75rem, 2.5vw, 2.5rem); font-weight: 600; line-height: 1.1; letter-spacing: -.025em;
+  }
+  .login-access { grid-column: 2; grid-row: 1 / 3; padding: 3rem; }
+  .login-title { font-size: 2.5rem; }
+
+  .agenda {
+    --gutter: 3.5rem; --head: 3.75rem;
+    grid-column: 1; grid-row: 2;
+    display: flex; flex-direction: column;
+    width: auto; margin: 0; padding: 2.25rem 3rem 2.5rem;
+  }
+  .agenda-body { flex: 1; min-height: 24rem; max-height: 46rem; }
+
+  .agenda-days { position: absolute; inset: 0; padding-left: var(--gutter); grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .agenda-day { flex-direction: column; height: auto; border-top: 0; border-left: 1px solid var(--ink-line); }
+  .agenda-day:last-child { border-bottom: 0; border-right: 1px solid var(--ink-line); }
+
+  .agenda-date {
+    width: auto; height: var(--head);
+    flex-direction: column; align-items: flex-start; justify-content: center; gap: .375rem;
+    padding: 0 .75rem;
+  }
+  .agenda-daynum { font: 600 1.5rem/1 var(--sans); letter-spacing: -.02em; color: var(--paper); }
+  .agenda-day.is-today .agenda-daynum { color: var(--lime); }
+  .agenda-day.is-today .agenda-date::before { right: 0; bottom: auto; width: auto; height: 2px; }
+
+  .agenda-block {
+    top: calc(var(--s) * 100% + 2px); bottom: auto; height: calc(var(--h) * 100% - 3px);
+    left: 4px; right: 4px; width: auto;
+    padding: .4375rem .5rem;
+    font-size: .75rem; line-height: 1.25; white-space: normal;
+  }
+
+  .agenda-grid { top: var(--head); }
+  .agenda-rule { top: calc(var(--p) * 100%); bottom: auto; left: 0; right: 0; border-left: 0; border-top: 1px solid var(--ink-line); }
+  .agenda-rule span {
+    display: block; position: absolute; right: 100%; top: 0; transform: translateY(-50%);
+    padding-right: .75rem;
+    font: 500 .6875rem/1 var(--mono); color: var(--dim);
+  }
+
+  .agenda-now { transform: translateY(calc(var(--now, 0) * 100%)); }
+  .agenda-now-line { right: 0; bottom: auto; width: auto; height: 1px; }
+  .agenda-now-today { top: -1px; height: 3px; left: calc(var(--today, 0) * 20%); width: 20%; }
+  .agenda-now-time {
+    display: block; position: absolute; right: 100%; top: 0; transform: translateY(-50%);
+    margin-right: .5rem; padding: .1875rem .3125rem; border-radius: 2px;
+    font: 600 .6875rem/1 var(--mono); color: var(--ink); background: var(--lime);
+  }
+
+  .agenda-legend { margin-top: 1.25rem; gap: .375rem 1.5rem; }
+}
+
+/* styles.css acorta duraciones pero no retrasos: aquí se anula lo que quedaría oculto o en bucle. */
+@media (prefers-reduced-motion: reduce) {
+  .agenda-day.is-today .agenda-date::before { animation: none; }
+  .agenda-now.is-sweeping { transition: none; }
+  .login-form[data-state="loading"] .login-submit::after { animation: none; width: 100%; }
+}

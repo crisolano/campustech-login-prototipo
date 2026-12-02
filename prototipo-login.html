@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prototipo de login · CampusTech</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#111419">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/login.css">
+  <style>
+    /* Página de presentación del prototipo. No forma parte de la aplicación. */
+    .proto {
+      --sans: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+      --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+      background: var(--ink); color: var(--paper); font-family: var(--sans);
+    }
+    .proto :focus-visible { outline-color: var(--lime); }
+    .proto-wrap { width: min(100% - 2rem, 80rem); margin: 0 auto; padding: 2.5rem 0 4rem; }
+
+    .proto-top { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+    .proto-tag, .proto-num, .state-name {
+      font: 500 .75rem/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--soft);
+    }
+    .proto h1 { margin-top: 3rem; max-width: 18ch; font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 650; letter-spacing: -.03em; }
+
+    .proto-section { margin-top: 4rem; padding-top: 1.25rem; border-top: 1px solid var(--ink-line); }
+    .proto-section h2 { margin-top: .5rem; font-size: 1.5rem; font-weight: 600; letter-spacing: -.02em; }
+
+    /* Marco: el iframe se pinta a su tamaño real y se escala con --k (lo calcula el script del final). */
+    .frame { position: relative; overflow: hidden; margin-top: 1.5rem; border: 1px solid var(--ink-line); background: var(--ink); }
+    .frame iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; transform: scale(var(--k, 1)); }
+    .frame--desktop { aspect-ratio: 1440 / 900; }
+    .frame--desktop iframe { width: 1440px; height: 900px; }
+    .frame--mobile { width: min(100%, 390px); aspect-ratio: 390 / 844; }
+    .frame--mobile iframe { width: 390px; height: 844px; }
+
+    .states { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1.5rem; margin-top: 1.5rem; }
+    .state { margin: 0; }
+    .state-name { display: flex; justify-content: space-between; gap: 1rem; padding-bottom: .625rem; }
+    .state-name span { color: var(--dim, #8a929c); text-transform: none; letter-spacing: 0; }
+    .state-tile { padding: 1.75rem 1.5rem; background: var(--paper); }
+    .state-tile .login-form { width: 100%; }
+    .state-tile .login-title { font-size: 2rem; }
+
+    @media (min-width: 48rem) {
+      .frame--mobile { width: 390px; }
+    }
+  </style>
+</head>
+<body class="proto">
+  <div class="proto-wrap">
+    <header>
+      <div class="proto-top">
+        <p class="brand">Campus<span>Tech</span></p>
+        <p class="proto-tag">Prototipo · Login</p>
+      </div>
+      <h1>Pantalla de inicio de sesión</h1>
+    </header>
+
+    <main>
+      <section class="proto-section" aria-labelledby="s-desktop">
+        <p class="proto-num">01</p>
+        <h2 id="s-desktop">Escritorio · 1440 × 900</h2>
+        <div class="frame frame--desktop" data-w="1440">
+          <iframe src="index.html" title="Login de CampusTech a tamaño de escritorio" loading="lazy"></iframe>
+        </div>
+      </section>
+
+      <section class="proto-section" aria-labelledby="s-mobile">
+        <p class="proto-num">02</p>
+        <h2 id="s-mobile">Móvil · 390 × 844</h2>
+        <div class="frame frame--mobile" data-w="390">
+          <iframe src="index.html" title="Login de CampusTech a tamaño de móvil" loading="lazy"></iframe>
+        </div>
+      </section>
+
+      <section class="proto-section" aria-labelledby="s-states">
+        <p class="proto-num">03</p>
+        <h2 id="s-states">Estados del formulario</h2>
+        <div class="states">
+
+          <figure class="state">
+            <figcaption class="state-name">Vacío</figcaption>
+            <div class="state-tile">
+              <form class="login-form" data-state="idle" inert>
+                <p class="login-eyebrow">Acceso</p>
+                <p class="login-title">Inicia sesión</p>
+                <div class="login-error"></div>
+                <div class="field"><label for="e1">Correo electrónico</label><input id="e1" type="email" tabindex="-1"></div>
+                <div class="field"><label for="p1">Contraseña</label><input id="p1" type="password" tabindex="-1"></div>
+                <button type="button" class="btn btn-primary login-submit" tabindex="-1"><span class="login-submit-label">Entrar</span><span class="login-submit-arrow" aria-hidden="true">→</span></button>
+                <p class="login-note">No hay registro público. Tu cuenta la crea un administrador.</p>
+              </form>
+            </div>
+          </figure>
+
+          <figure class="state">
+            <figcaption class="state-name">Foco <span>campo de correo</span></figcaption>
+            <div class="state-tile">
+              <form class="login-form" data-state="idle" inert>
+                <p class="login-eyebrow">Acceso</p>
+                <p class="login-title">Inicia sesión</p>
+                <div class="login-error"></div>
+                <div class="field"><label for="e2">Correo electrónico</label><input id="e2" class="is-focus" type="email" value="ana@" tabindex="-1"></div>
+                <div class="field"><label for="p2">Contraseña</label><input id="p2" type="password" tabindex="-1"></div>
+                <button type="button" class="btn btn-primary login-submit" tabindex="-1"><span class="login-submit-label">Entrar</span><span class="login-submit-arrow" aria-hidden="true">→</span></button>
+                <p class="login-note">No hay registro público. Tu cuenta la crea un administrador.</p>
+              </form>
+            </div>
+          </figure>
+
+          <figure class="state">
+            <figcaption class="state-name">Error de credenciales <span>mensaje de ejemplo</span></figcaption>
+            <div class="state-tile">
+              <form class="login-form" data-state="error" inert>
+                <p class="login-eyebrow">Acceso</p>
+                <p class="login-title">Inicia sesión</p>
+                <div class="login-error">Correo o contraseña incorrectos.</div>
+                <div class="field"><label for="e3">Correo electrónico</label><input id="e3" type="email" value="ana@example.com" aria-invalid="true" tabindex="-1"></div>
+                <div class="field"><label for="p3">Contraseña</label><input id="p3" type="password" value="ejemplo123" aria-invalid="true" tabindex="-1"></div>
+                <button type="button" class="btn btn-primary login-submit" tabindex="-1"><span class="login-submit-label">Entrar</span><span class="login-submit-arrow" aria-hidden="true">→</span></button>
+                <p class="login-note">No hay registro público. Tu cuenta la crea un administrador.</p>
+              </form>
+            </div>
+          </figure>
+
+          <figure class="state">
+            <figcaption class="state-name">Procesando</figcaption>
+            <div class="state-tile">
+              <form class="login-form" data-state="loading" inert>
+                <p class="login-eyebrow">Acceso</p>
+                <p class="login-title">Inicia sesión</p>
+                <div class="login-error"></div>
+                <div class="field"><label for="e4">Correo electrónico</label><input id="e4" type="email" value="ana@example.com" tabindex="-1"></div>
+                <div class="field"><label for="p4">Contraseña</label><input id="p4" type="password" value="ejemplo123" tabindex="-1"></div>
+                <button type="button" class="btn btn-primary login-submit" disabled><span class="login-submit-label">Entrando…</span><span class="login-submit-arrow" aria-hidden="true">→</span></button>
+                <p class="login-note">No hay registro público. Tu cuenta la crea un administrador.</p>
+              </form>
+            </div>
+          </figure>
+
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module">
+    // Escala cada iframe para que su ancho real (data-w) quepa en el marco.
+    const fit = new ResizeObserver((entries) => {
+      for (const { target } of entries) target.style.setProperty('--k', target.clientWidth / target.dataset.w);
+    });
+    document.querySelectorAll('.frame').forEach((frame) => fit.observe(frame));
+  </script>
+</body>
+</html>
