@@ -52,6 +52,9 @@ form.addEventListener('submit', async (event) => {
     if (!reducedMotion()) {
       error.animate([{ opacity: 0, transform: 'translateY(-4px)' }, { opacity: 1, transform: 'none' }],
         { duration: 180, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
+      // Un solo vaivén de 4 px: avisa del fallo sin sacudir la pantalla.
+      form.animate([{ transform: 'none' }, { transform: 'translateX(4px)' }, { transform: 'translateX(-4px)' }, { transform: 'none' }],
+        { duration: 220, easing: 'ease-in-out' });
     }
     // El botón deshabilitado pierde el foco: se devuelve al campo que más se corrige.
     form.elements.password.focus();

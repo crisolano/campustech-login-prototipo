@@ -1,11 +1,12 @@
 /* Login — dos zonas: la semana sobre tinta, el acceso sobre papel.
+   Diseño acordado en Figma (archivo «CampusTech · Login»).
    Móvil primero: cabecera, formulario y la semana tumbada (un día por fila).
    Desde 900 px: la semana pasa a columnas y el formulario ocupa la zona derecha. */
 
 .login-page, .login-form {
   --sans: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
-  --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
   --dim: #8a929c; /* detalle terciario sobre tinta, 5.8:1 */
+  --today-tint: rgb(215 255 88 / .07);
   font-family: var(--sans);
 }
 
@@ -18,41 +19,40 @@
 }
 .is-leaving .login { opacity: 0; }
 
-/* Cabecera: marca y semana real */
-.login-head { padding: .875rem 1rem; }
+/* Entrada: titular y formulario suben 12 px mientras aparecen. */
+@keyframes login-rise { from { opacity: 0; transform: translateY(12px); } }
+.login-lead, .login-form { animation: login-rise 450ms var(--ease-out) 120ms backwards; }
+
+/* Cabecera */
+.login-head { padding: 1.125rem 1.25rem; }
 .login-lead { display: none; }
 
 /* Zona de acceso */
-.login-access { display: grid; place-items: center; padding: 2rem 1rem 2.25rem; background: var(--paper); }
+.login-access { display: grid; place-items: center; padding: 2rem 1.25rem 1.75rem; background: var(--paper); }
 
-.login-form { width: min(100%, 22.5rem); color: var(--ink); }
+.login-form { width: min(100%, 25rem); color: var(--ink); }
 .login-form :focus-visible { outline-color: var(--ink); }
 
-.login-eyebrow {
-  font: 500 .75rem/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase;
-  color: var(--muted);
-}
-.login-title {
-  margin: .5rem 0 0;
-  font-size: 2rem; font-weight: 650; line-height: 1.05; letter-spacing: -.03em;
-}
+.login-title { margin: 0; font-size: 2rem; font-weight: 650; line-height: 1.05; letter-spacing: -.03em; }
+.login-sub { margin-top: .375rem; font-size: .9375rem; color: var(--muted); }
 
 /* Siempre en el árbol (role="alert"); vacío no ocupa espacio. */
 .login-error { color: var(--danger); font-size: .9375rem; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
-.login-error:not(:empty) { margin-top: 1.25rem; padding: .125rem 0 .125rem .75rem; border-left: 2px solid var(--danger); }
+.login-error:not(:empty) { margin-top: 1.25rem; padding: .1875rem 0 .0625rem .75rem; border-left: 2px solid var(--danger); }
 
-.login-form .field { margin-top: 1.25rem; }
-.login-form .login-title + .login-error:empty + .field { margin-top: 1.75rem; }
-.login-form .field label { font-size: .8125rem; font-weight: 600; letter-spacing: .01em; margin-bottom: .375rem; }
+.login-form .field { margin-top: 1rem; }
+.login-form .login-sub + .login-error:empty + .field { margin-top: 1.5rem; }
+.login-form .field label { font-size: .875rem; font-weight: 600; margin-bottom: .5rem; }
 .login-form input {
-  display: block; width: 100%; min-height: 3rem; padding: .625rem .875rem;
+  display: block; width: 100%; min-height: 3rem; padding: .75rem .875rem;
   font: inherit; font-size: 1rem; color: var(--ink);
   background: var(--white);
-  border: 1px solid var(--line); border-radius: var(--radius);
-  transition: border-color 150ms var(--ease-out), background-color 150ms var(--ease-out);
+  border: 1px solid var(--line); border-radius: 8px;
+  transition: border-color 150ms var(--ease-out);
 }
+.login-form input::placeholder { color: var(--dim); }
 .login-form input:hover { border-color: var(--soft); }
-/* Foco sin negro: borde gris de 2 px, suficiente para ver qué campo está activo. .is-focus lo fija en el prototipo. */
+/* Foco sin negro: borde gris de 2 px. .is-focus lo fija en el prototipo. */
 .login-form input:focus-visible,
 .login-form input.is-focus {
   border-color: var(--muted);
@@ -61,15 +61,16 @@
 .login-form[data-state="error"] input { border-color: var(--danger); box-shadow: inset 0 0 0 1px var(--danger); }
 .login-form[data-state="error"] input:focus-visible { box-shadow: none; }
 
+/* Botón: hover aclara el fondo y empuja la flecha; al pulsar, .btn:active lo encoge al 98 %. */
 .login-submit {
   position: relative; overflow: hidden;
-  width: 100%; min-height: 3.25rem; margin-top: 1.75rem; padding: 0 1.125rem;
-  justify-content: space-between; font-size: 1rem;
+  width: 100%; min-height: 3.25rem; margin-top: 1.5rem; padding: 0 1.25rem;
+  justify-content: space-between; font-size: 1rem; border-radius: 8px;
 }
 .login-submit-arrow { transition: transform 150ms var(--ease-out), opacity 150ms var(--ease-out); }
 .login-submit:hover:not(:disabled) .login-submit-arrow { transform: translateX(3px); }
 
-/* Procesando: el botón sigue legible y un filete lima recorre su base. Es lo único que se repite. */
+/* Procesando: el botón sigue legible y un filete lima recorre su base. */
 .login-form[data-state="loading"] .login-submit:disabled { opacity: 1; cursor: progress; }
 .login-form[data-state="loading"] .login-submit-arrow { opacity: 0; }
 .login-form[data-state="loading"] .login-submit::after {
@@ -87,23 +88,25 @@
   font-size: .875rem; color: var(--muted);
 }
 
-/* ---------- Agenda ---------- */
+/* ---------- Agenda (móvil: un día por fila) ---------- */
 /* overflow: clip — la capa de "ahora" se desplaza con transform y no debe generar scroll. */
-.agenda { --gutter: 3.75rem; padding: 1.25rem 1rem 1.5rem; overflow: clip; }
-.agenda-body { position: relative; }
+.agenda { --gutter: 3.5rem; padding: 1.25rem 1.25rem 1.5rem; overflow: clip; }
+.agenda-title { margin-bottom: .75rem; font-size: .8125rem; font-weight: 600; color: var(--paper); }
+.agenda-body { position: relative; margin-bottom: 1.75rem; } /* deja sitio a las horas bajo la semana */
 
 .agenda-days { position: relative; z-index: 1; display: grid; }
-.agenda-day { display: flex; height: 1.875rem; border-top: 1px solid var(--ink-line); }
+.agenda-day { position: relative; display: flex; height: 2.125rem; border-top: 1px solid var(--ink-line); }
 .agenda-day:last-child { border-bottom: 1px solid var(--ink-line); }
+.agenda-day.is-today { background: var(--today-tint); }
 
 .agenda-date {
   position: relative; flex: none; width: var(--gutter);
-  display: flex; align-items: center; gap: .4em; padding-left: .5rem;
-  font: 500 .6875rem/1 var(--mono); letter-spacing: .04em; text-transform: uppercase;
-  color: var(--soft);
+  display: flex; align-items: center; gap: .3em; padding-left: .625rem;
+  font-size: .75rem; font-weight: 500; color: var(--soft);
 }
-/* Hoy: filete lima junto a la fecha. */
-.agenda-day.is-today .agenda-date { color: var(--lime); }
+.agenda-weekday { text-transform: capitalize; }
+/* Hoy: texto y filete lima junto a la fecha. */
+.agenda-day.is-today .agenda-date { color: var(--lime); font-weight: 600; }
 .agenda-day.is-today .agenda-date::before {
   content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px;
   background: var(--lime);
@@ -114,21 +117,32 @@
 .agenda-track { position: relative; flex: 1; min-width: 0; }
 
 .agenda-block {
-  position: absolute; top: 3px; bottom: 3px;
-  left: calc(var(--s) * 100% + 1px); width: calc(var(--h) * 100% - 2px);
-  padding: 0 .3125rem; overflow: hidden;
-  font-size: .625rem; font-weight: 600; line-height: 1.3125rem; white-space: nowrap; text-overflow: ellipsis;
-  color: var(--paper); background: var(--ink-2);
-  border: 1px solid var(--ink-line); border-radius: 3px;
+  position: absolute; top: 5px; bottom: 5px;
+  left: calc(var(--s) * 100% + 1px); width: calc(var(--h) * 100% - 3px);
+  overflow: hidden; color: var(--paper); background: var(--ink-2);
+  border: 1px solid var(--ink-line); border-radius: 4px;
+  transition: border-color 150ms var(--ease-out), background-color 150ms var(--ease-out);
 }
-.agenda-block--mentoring { background: transparent; border-color: var(--muted); }
+.agenda-block > span { display: none; } /* en móvil la barra basta; el nombre vuelve en escritorio */
+.agenda-block--mentoring { background: transparent; border: 1px dashed var(--muted); }
 .is-today .agenda-block { color: var(--ink); background: var(--lime); border-color: var(--lime); }
-.is-today .agenda-block--mentoring { background: transparent; }
+.is-today .agenda-block--mentoring { color: var(--lime); background: transparent; }
+
+/* Hover: solo se aclara el borde; nada se mueve, para que no parezcan botones. */
+@media (hover: hover) {
+  .agenda-block:hover { border-color: var(--soft); background: var(--ink-line); }
+  .agenda-block--mentoring:hover { background: transparent; }
+  .is-today .agenda-block:hover { border-color: var(--paper); background: var(--lime); }
+  .is-today .agenda-block--mentoring:hover { background: transparent; }
+}
 
 /* Retícula de horas y línea de "ahora": ocupan solo la franja horaria (sin la columna de fechas). */
 .agenda-grid { position: absolute; top: 0; bottom: 0; left: var(--gutter); right: 0; pointer-events: none; }
 .agenda-rule { position: absolute; top: 0; bottom: 0; left: calc(var(--p) * 100%); border-left: 1px solid var(--ink-line); }
-.agenda-rule span { display: none; }
+.agenda-rule span {
+  position: absolute; top: 100%; left: 0; transform: translateX(-50%); margin-top: .375rem;
+  font-size: .6875rem; font-weight: 500; color: var(--dim); white-space: nowrap;
+}
 
 .agenda-now { position: absolute; inset: 0; z-index: 2; transform: translateX(calc(var(--now, 0) * 100%)); }
 .agenda-now[hidden] { display: none; }
@@ -140,18 +154,17 @@
 .agenda-now-time { display: none; }
 
 .agenda-legend {
-  display: flex; flex-wrap: wrap; gap: .375rem 1rem; margin-top: .875rem;
-  font: 500 .6875rem/1.4 var(--mono); letter-spacing: .04em; text-transform: uppercase;
-  color: var(--soft);
+  display: flex; flex-wrap: wrap; gap: .375rem 1rem;
+  font-size: .75rem; font-weight: 500; color: var(--soft);
 }
 .agenda-key { display: inline-flex; align-items: center; gap: .4rem; }
 .agenda-key::before {
-  content: ""; width: .5rem; height: .5rem; border-radius: 2px;
+  content: ""; width: .625rem; height: .625rem; border-radius: 2px;
   background: var(--ink-2); border: 1px solid var(--soft);
 }
-.agenda-key--mentoring::before { background: transparent; border-color: var(--muted); }
-.agenda-key--now::before { width: .875rem; height: 1px; border: 0; border-radius: 0; background: var(--lime); }
-.agenda-sample { margin-left: auto; color: var(--dim); }
+.agenda-key--mentoring::before { background: transparent; border: 1px dashed var(--muted); }
+.agenda-key--now::before { width: .875rem; height: 2px; border: 0; border-radius: 0; background: var(--lime); }
+.agenda-sample { margin-left: auto; font-weight: 400; color: var(--dim); }
 
 /* Columna única ancha (tablet): la semana no se estira más que el formulario necesita. */
 @media (min-width: 40rem) {
@@ -164,24 +177,30 @@
 @media (min-width: 56.25rem) {
   .login {
     display: grid;
-    grid-template-columns: minmax(0, 1.3fr) minmax(24rem, 1fr);
+    grid-template-columns: minmax(0, 1.3fr) minmax(26rem, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
   }
   .login-head { grid-column: 1; grid-row: 1; padding: 2.5rem 3rem 0; }
   .login-lead {
-    display: block; max-width: 17ch; margin-top: 2.5rem;
-    font-size: clamp(1.75rem, 2.5vw, 2.5rem); font-weight: 600; line-height: 1.1; letter-spacing: -.025em;
+    display: block; max-width: 24ch; margin-top: 3rem;
+    font-size: clamp(2rem, 3.1vw, 2.75rem); font-weight: 600; line-height: 1.08; letter-spacing: -.025em;
   }
   .login-access { grid-column: 2; grid-row: 1 / 3; padding: 3rem; }
   .login-title { font-size: 2.5rem; }
+  .login-sub { margin-top: .5rem; font-size: 1rem; }
+  .login-form .login-sub + .login-error:empty + .field { margin-top: 2rem; }
+  .login-form .field { margin-top: 1.25rem; }
+  .login-submit { margin-top: 1.75rem; }
+  .login-note { margin-top: 1.75rem; }
 
   .agenda {
-    --gutter: 3.5rem; --head: 3.75rem;
+    --gutter: 3.25rem; --head: 3.75rem;
     grid-column: 1; grid-row: 2;
     display: flex; flex-direction: column;
-    width: auto; margin: 0; padding: 2.25rem 3rem 2.5rem;
+    width: auto; margin: 0; padding: 3rem 3rem 2.5rem;
   }
-  .agenda-body { flex: 1; min-height: 24rem; max-height: 46rem; }
+  .agenda-title { display: none; }
+  .agenda-body { flex: 1; min-height: 24rem; max-height: 46rem; margin-bottom: 0; }
 
   .agenda-days { position: absolute; inset: 0; padding-left: var(--gutter); grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .agenda-day { flex-direction: column; height: auto; border-top: 0; border-left: 1px solid var(--ink-line); }
@@ -189,43 +208,50 @@
 
   .agenda-date {
     width: auto; height: var(--head);
-    flex-direction: column; align-items: flex-start; justify-content: center; gap: .375rem;
+    flex-direction: column; align-items: flex-start; justify-content: center; gap: .25rem;
     padding: 0 .75rem;
   }
-  .agenda-daynum { font: 600 1.5rem/1 var(--sans); letter-spacing: -.02em; color: var(--paper); }
+  .agenda-daynum { font-size: 1.5rem; font-weight: 600; line-height: 1; letter-spacing: -.02em; color: var(--paper); }
   .agenda-day.is-today .agenda-daynum { color: var(--lime); }
   .agenda-day.is-today .agenda-date::before { right: 0; bottom: auto; width: auto; height: 2px; }
 
   .agenda-block {
-    top: calc(var(--s) * 100% + 2px); bottom: auto; height: calc(var(--h) * 100% - 3px);
+    top: calc(var(--s) * 100% + 2px); bottom: auto; height: calc(var(--h) * 100% - 4px);
     left: 4px; right: 4px; width: auto;
-    padding: .4375rem .5rem;
-    font-size: .75rem; line-height: 1.25; white-space: normal;
+    display: flex; flex-direction: column; gap: 2px;
+    padding: .5rem .625rem; border-radius: 6px;
   }
+  .agenda-block > span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .agenda-block-name { font-size: .8125rem; font-weight: 600; line-height: 1.25; }
+  .agenda-block--mentoring .agenda-block-name { font-size: .6875rem; color: var(--soft); }
+  .is-today .agenda-block--mentoring .agenda-block-name { color: var(--lime); }
+  .agenda-block-time { font-size: .6875rem; font-weight: 500; color: var(--dim); }
+  .is-today .agenda-block-time { color: var(--ink); }
 
   .agenda-grid { top: var(--head); }
   .agenda-rule { top: calc(var(--p) * 100%); bottom: auto; left: 0; right: 0; border-left: 0; border-top: 1px solid var(--ink-line); }
-  .agenda-rule span {
-    display: block; position: absolute; right: 100%; top: 0; transform: translateY(-50%);
-    padding-right: .75rem;
-    font: 500 .6875rem/1 var(--mono); color: var(--dim);
-  }
+  .agenda-rule span { top: 0; left: auto; right: 100%; transform: translateY(-50%); margin-top: 0; padding-right: .75rem; }
 
   .agenda-now { transform: translateY(calc(var(--now, 0) * 100%)); }
   .agenda-now-line { right: 0; bottom: auto; width: auto; height: 1px; }
   .agenda-now-today { top: -1px; height: 3px; left: calc(var(--today, 0) * 20%); width: 20%; }
+  /* La etiqueta de la hora late despacio: es el único adorno que se repite. */
   .agenda-now-time {
     display: block; position: absolute; right: 100%; top: 0; transform: translateY(-50%);
-    margin-right: .5rem; padding: .1875rem .3125rem; border-radius: 2px;
-    font: 600 .6875rem/1 var(--mono); color: var(--ink); background: var(--lime);
+    margin-right: .375rem; padding: .1875rem .3125rem; border-radius: 3px;
+    font-size: .6875rem; font-weight: 600; line-height: 1; color: var(--ink); background: var(--lime);
+    animation: agenda-pulse 2800ms ease-in-out infinite;
   }
+  @keyframes agenda-pulse { 50% { opacity: .55; } }
 
-  .agenda-legend { margin-top: 1.25rem; gap: .375rem 1.5rem; }
+  .agenda-legend { margin-top: 1.5rem; gap: .375rem 1.5rem; }
 }
 
-/* styles.css acorta duraciones pero no retrasos: aquí se anula lo que quedaría oculto o en bucle. */
+/* styles.css acorta duraciones pero no retrasos ni bucles: aquí se anula lo que quedaría oculto o en bucle. */
 @media (prefers-reduced-motion: reduce) {
+  .login-lead, .login-form { animation: none; }
   .agenda-day.is-today .agenda-date::before { animation: none; }
   .agenda-now.is-sweeping { transition: none; }
+  .agenda-now-time { animation: none; }
   .login-form[data-state="loading"] .login-submit::after { animation: none; width: 100%; }
 }

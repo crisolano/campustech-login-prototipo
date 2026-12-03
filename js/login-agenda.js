@@ -39,6 +39,9 @@ export function weekState(now, startHour = START, endHour = END) {
   return { days, todayIndex, nowPos };
 }
 
+// 9.5 → "09:30"
+const hhmm = (hour) => `${String(Math.floor(hour)).padStart(2, '0')}:${hour % 1 ? '30' : '00'}`;
+
 function el(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;
@@ -75,7 +78,7 @@ export function startAgenda(root) {
     for (let i = 0; i <= span; i++) {
       const rule = el('div', 'agenda-rule');
       rule.style.setProperty('--p', i / span);
-      rule.append(el('span', '', `${String(START + i).padStart(2, '0')}:00`));
+      if (i % 2 === 0) rule.append(el('span', '', hhmm(START + i))); // cada dos horas, para que respire
       grid.append(rule);
     }
     nowLine = el('div', 'agenda-now');
@@ -98,7 +101,9 @@ export function startAgenda(root) {
 
     // Se encienden por hora de inicio, no por columna: se lee como una semana que se va llenando.
     [...BLOCKS].sort((a, b) => a.s - b.s || a.d - b.d).forEach((block, i) => {
-      const node = el('div', block.label ? 'agenda-block' : 'agenda-block agenda-block--mentoring', block.label);
+      const node = el('div', block.label ? 'agenda-block' : 'agenda-block agenda-block--mentoring');
+      node.append(el('span', 'agenda-block-name', block.label ?? 'Mentoría'));
+      if (block.h >= 1.5) node.append(el('span', 'agenda-block-time', `${hhmm(block.s)} – ${hhmm(block.s + block.h)}`));
       node.style.setProperty('--s', (block.s - START) / span);
       node.style.setProperty('--h', block.h / span);
       tracks[block.d].append(node);
@@ -119,7 +124,7 @@ export function startAgenda(root) {
 
     const body = el('div', 'agenda-body');
     body.append(week, grid);
-    root.replaceChildren(body, legend);
+    root.replaceChildren(el('p', 'agenda-title', 'Esta semana'), body, legend);
 
     if (animate && state.nowPos != null) {
       // Barrido de entrada: la línea parte de las 08:00 y se detiene en la hora real.
