@@ -125,14 +125,15 @@
 }
 .agenda-block > span { display: none; } /* en móvil la barra basta; el nombre vuelve en escritorio */
 .agenda-block--mentoring { background: transparent; border: 1px dashed var(--muted); }
-.is-today .agenda-block { color: var(--ink); background: var(--lime); border-color: var(--lime); }
+/* Hoy: lima translúcido con borde lima, no relleno sólido, para que la línea de "ahora" (lima) se vea encima. */
+.is-today .agenda-block { color: var(--lime); background: rgb(215 255 88 / .16); border-color: var(--lime); }
 .is-today .agenda-block--mentoring { color: var(--lime); background: transparent; }
 
 /* Hover: solo se aclara el borde; nada se mueve, para que no parezcan botones. */
 @media (hover: hover) {
   .agenda-block:hover { border-color: var(--soft); background: var(--ink-line); }
   .agenda-block--mentoring:hover { background: transparent; }
-  .is-today .agenda-block:hover { border-color: var(--paper); background: var(--lime); }
+  .is-today .agenda-block:hover { border-color: var(--paper); background: rgb(215 255 88 / .24); }
   .is-today .agenda-block--mentoring:hover { background: transparent; }
 }
 
@@ -226,7 +227,7 @@
   .agenda-block--mentoring .agenda-block-name { font-size: .6875rem; color: var(--soft); }
   .is-today .agenda-block--mentoring .agenda-block-name { color: var(--lime); }
   .agenda-block-time { font-size: .6875rem; font-weight: 500; color: var(--dim); }
-  .is-today .agenda-block-time { color: var(--ink); }
+  .is-today .agenda-block-time { color: var(--soft); }
 
   .agenda-grid { top: var(--head); }
   .agenda-rule { top: calc(var(--p) * 100%); bottom: auto; left: 0; right: 0; border-left: 0; border-top: 1px solid var(--ink-line); }
